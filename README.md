@@ -2,7 +2,7 @@
 
 다운로드 폴더에 새 PDF 또는 이미지 파일이 추가되면 LLM이 그 내용을 분석하여 자동으로 파일 이름을 바꿔주는 macOS 앱입니다.
 
-- macOS 전용 (메뉴바) 앱입니다. Windows 전용 앱으로 제작할 계획은 따로 없습니다.
+- macOS 전용 (메뉴바) 앱입니다. Windows 전용 앱은 여기로 가세요: [Renamer Windows용](https://github.com/danhyun-jeong/Renamer-Win)
 - 본 앱은 AI를 통해 PDF 및 이미지 파일을 분석합니다. 현재 연결 가능한 LLM은 Claude입니다.
 - 즉, 본 앱을 사용하기 위해서는 Claude API 이용이 필요합니다. (이에 관해서는 아래의 ‘5. Claude API 설정 방법’을 참고)
 
