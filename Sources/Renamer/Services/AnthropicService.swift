@@ -63,6 +63,24 @@ struct AnthropicService: Sendable {
 
         return (text: text, usage: usage)
     }
+
+    static func validate(apiKey: String) async -> Bool {
+        var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
+        request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+        let body: [String: Any] = [
+            "model": "claude-haiku-4-5-20251001",
+            "max_tokens": 1,
+            "messages": [["role": "user", "content": "hi"]]
+        ]
+        guard let httpBody = try? JSONSerialization.data(withJSONObject: body) else { return false }
+        request.httpBody = httpBody
+        guard let (_, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse else { return false }
+        return http.statusCode == 200
+    }
 }
 
 enum RenamerError: LocalizedError {

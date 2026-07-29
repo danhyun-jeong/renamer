@@ -3,6 +3,8 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @State private var showSaved = false
+    @State private var isValidating = false
+    @State private var showKeyError = false
     @State private var showLogCleared = false
     @State private var showClearLogConfirm = false
 
@@ -12,6 +14,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     SecureField("sk-ant-...", text: $appState.apiKey)
                         .textFieldStyle(.roundedBorder)
+                        .onChange(of: appState.apiKey) { showKeyError = false }
 
                     Text("Claude Console([platform.claude.com](https://platform.claude.com/dashboard))에서 API Key를 발급할 수 있습니다.")
                         .font(.caption)
@@ -19,19 +22,34 @@ struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: 10) {
-                        Button("검증 및 저장") {
-                            appState.saveAndStart()
-                            showSaved = true
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                                showSaved = false
+                        Button(isValidating ? "검증 중..." : "검증 및 저장") {
+                            isValidating = true
+                            showSaved = false
+                            showKeyError = false
+                            Task {
+                                let valid = await appState.validateAndSave()
+                                isValidating = false
+                                if valid {
+                                    showSaved = true
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                        showSaved = false
+                                    }
+                                } else {
+                                    showKeyError = true
+                                }
                             }
                         }
                         .buttonStyle(.borderedProminent)
-                        .disabled(appState.apiKey.isEmpty)
+                        .disabled(appState.apiKey.isEmpty || isValidating)
 
                         if showSaved {
                             Label("저장됨", systemImage: "checkmark.circle.fill")
                                 .foregroundColor(.green)
+                                .font(.system(size: 13))
+                        }
+                        if showKeyError {
+                            Text("올바른 API Key가 아닙니다")
+                                .foregroundColor(.red)
                                 .font(.system(size: 13))
                         }
                     }

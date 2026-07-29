@@ -57,6 +57,12 @@ class AppState: ObservableObject {
         service.start(apiKey: apiKey, model: selectedModel)
     }
 
+    func validateAndSave() async -> Bool {
+        let valid = await AnthropicService.validate(apiKey: apiKey)
+        if valid { saveAndStart() }
+        return valid
+    }
+
     func saveModel() {
         defaults.set(selectedModel, forKey: "selectedModel")
         guard !apiKey.isEmpty, service.isRunning else { return }
